@@ -1,92 +1,109 @@
-# Africa Land Use Downscaling Project
+# Africa-Wide 1 km LULC Scenario Downscaling Workflow
 
-This repository contains scripts for Africa-wide downscaling of PLUM (Parsimonious Land Use Model) land use projections using LandScaleR with ESA WorldCover reference data.
+This repository is the code companion to research on projected African land-cover change and landscape structure. We develop annual 1 km land-use and land-cover (LULC) projections by allocating land-use changes from LandSyMM onto ESA WorldCover 2021 using LandScaleR v1.2.0. LandSyMM is the coupled modelling system; PLUM v2 is its land-use component.
 
-## Overview
+The annual African LULC dataset is a separate research output. Allocation settings describe its production method, not its identity.
 
-This project downscales PLUM v2 land use projections from their native 0.5° resolution to 1 km across continental Africa for five SSP-RCP scenarios (SSP1-RCP2.6 through SSP5-RCP8.5). The workflow uses LandScaleR deterministic allocation with ESA WorldCover 2021 as the fine-resolution reference map, producing annual land use and land cover projections from 2021 to 2100.
+## Repository Role
 
-The repository contains development code for eight model variants. The released product for publication is the **deterministic_2.1** configuration, selected through a four-diagnostic assessment framework documented in the associated ESSD data paper.
+The public repository publishes code. A reviewed software release is intended to be connected to Zenodo, independently of the raster-data deposit.
 
-**Detailed Documentation:** Comprehensive methodology, data specifications, output structure, and usage instructions are available in the Zenodo data deposit (DOI: <ADD DOI>).
+- Production code and selected analysis scripts will be committed after release review; the current Git tree is not yet the complete principal workflow.
+- Large raster inputs and outputs belong in the separate data archive, not in Git.
+- Manuscript sources and submission outputs remain outside the software release.
+- The local project contains additional inputs, results and preparation files excluded by the current ignore rules. Local availability does not imply inclusion in the public repository.
 
-## Repository Contents
+## Scientific Scope
 
-- **ESA_PLUM_Downscaled/** - Main downscaling workflows for 8 model variants
-- **scripts/** - Data preparation and utility scripts
-- **slurm_scripts/** - HPC job submission scripts
-- **Africa_Shapefile/** - Spatial boundaries for analysis
+- Geographic domain: continental Africa.
+- Fine-resolution baseline: ESA WorldCover 2021.
+- Land-use change driver: LandSyMM projections through PLUM v2.
+- Allocation framework: LandScaleR v1.2.0.
+- Spatial reference for analysis-ready rasters: `ESRI:102022` Africa Albers Equal Area.
+- Spatial resolution: 1 km.
+- Temporal coverage: the actual 2021 baseline and annual projected states from 2022 to 2100.
+- Scenario set: SSP1-RCP2.6, SSP2-RCP4.5, SSP3-RCP7.0, SSP4-RCP6.0, SSP5-RCP8.5.
 
-## Spatial Coverage
+## Principal Configuration
 
-- **Domain**: Continental Africa
-- **Projection**: ESRI:102022 (Africa Albers Equal Area)
-- **Resolution**: 1 km
-- **Processing**: 8-region tiling for parallel execution
+The principal projections use fuzzy allocation with multiplier f=1.75, kernel radius 1, Synergy Table 1 and random seed 42 on each annual allocation call. Production outputs are retained locally under `ESA_PLUM_Downscaled/fuzzy_1.75/output/`.
 
-## Model Variants
+Sensitivity assessments compare fuzzy multipliers 1, 1.5, 1.75 and 2 at radius 1 with deterministic allocation at radius 2. These settings are methodological contrasts, not separately named principal datasets or rankings of predictive accuracy. Historical raster results remain local; retired workflow scripts are no longer part of the current code tree.
 
-Eight model configurations were developed and evaluated:
+The analysis reports class areas, gains and losses, Aggregation Index, mean patch area, country-level cropland change and allocation sensitivity. Comparisons with upstream forcing and the related HILDA+ allocation are consistency checks, not independent validation of future outcomes.
 
-1. **deterministic_1.1_with_ref_cells_water**
-2. **deterministic_1.2_with_ref_cells_water**
-3. **deterministic_1.3_with_ref_cells_water**
-4. **deterministic_2.1_with_ref_cells_water** ← **Released product**
-5. **deterministic_2.2_with_ref_cells_water**
-6. **deterministic_2.3_with_ref_cells_water**
-7. **fuzzy** - Probability-based transitions
-8. **null_mod_1km_with_ref_cells_water** - Baseline comparison
+## Local Workspace Layout
 
-The **deterministic_2.1** variant was selected as the released product based on a balanced performance across four diagnostics: Pontius disagreement, Aggregation Index, mean patch area, and inter-variant Spearman correlation.
+These directories describe the complete local project, not the current public Git payload:
 
-Each variant folder contains:
-- `run_downscale_*.R` - Core downscaling script
-- `run_*node*.csh` - Execution wrapper
-- `submit_*.csh` or `slurm_*.sh` - Job submission script
+- `ESA_PLUM_Downscaled/`: production and sensitivity workflows and retained raster results.
+- `PLUM_Africa_Data/`: PLUM v2 input preparation and processed driver data.
+- `ESA_WorldCover/`: reference-data preparation and baseline inputs.
+- `Africa_Shapefile/`: spatial inputs for production.
+- `scripts/`: shared input-preparation utilities.
+- `analysis/`: principal Albers assembly, landscape metrics, country summaries, figures, tables and data-deposit preparation.
+
+## Data Products
+
+The planned raster-data deposit uses the same principal Albers rasters and baseline as the research analysis, rather than the older deterministic or unnamed fuzzy products. It includes:
+
+- 3,160 projected categorical tiles: five scenarios, eight processing tiles and 79 annual states.
+- The actual 2021 baseline and 395 portable annual VRT mosaics to be built from staged tiles.
+- The common valid-data mask, fixed macroregions, Natural Earth country boundaries and source information.
+- Registered full-precision research tables, class definitions, crosswalk metadata and methods documentation.
+
+Tiles retain their footprints. Analysis uses the supplied common mask and valid-tile overlap priority; overlapping tile areas must not be summed directly. Categorical reprojection uses nearest-neighbour resampling onto a 1000 m Albers grid.
 
 ## Requirements
 
-- R 4.2.2 or higher
-- LandScaleR package (>= 1.2.0)
-- R packages: terra, future, sf
-- SLURM-based HPC environment (for parallel processing)
+The complete workflow was developed on an HPC system using R and Slurm:
 
-## Quick Start
+- R 4.2.2 or newer
+- LandScaleR v1.2.0
+- R packages including `terra`, `sf`, `future`, `data.table`, `ggplot2`, `patchwork`, and `landscapemetrics`
+- GDAL command-line tools for raster reprojection, mosaicking, and VRT handling
+- Slurm and a C shell for the supplied production submission helper
 
-Each variant can be executed independently:
+Continental production, reprojection and archive staging require compute-node resources. Preflight and tiny synthetic checks do not substitute for full-raster validation.
+
+## Local Production Example
+
+The principal workflow is currently available in the local project and awaits inclusion in the reviewed code release. Its submission helper accepts a scenario and optional cluster settings:
 
 ```bash
-cd ESA_PLUM_Downscaled/deterministic_2.1_with_ref_cells_water
-./submit_esa_deterministic_2_with_ref_cells_water_array.csh
+cd ESA_PLUM_Downscaled/fuzzy_1.75
+tcsh submit_esa_fuzzy_array.csh SSP1_RCP26
 ```
 
-This submits parallel jobs for all scenarios and spatial regions.
+This submits eight processing-tile tasks for one scenario. Before execution, adapt the hard-coded project path, input locations, module settings, partition and node selection to the target cluster. Do not rerun production merely to reproduce the existing documentation.
 
-## Climate Scenarios
+## Local Documentation
 
-The project processes five Shared Socioeconomic Pathways (SSPs):
+The following files are retained locally and are not yet included in the public Git tree:
 
-- **SSP1-RCP2.6**: Sustainability pathway
-- **SSP2-RCP4.5**: Middle-of-the-road pathway
-- **SSP3-RCP7.0**: Regional rivalry pathway
-- **SSP4-RCP6.0**: Inequality pathway
-- **SSP5-RCP8.5**: Fossil-fueled development pathway
+```text
+analysis/README.md
+analysis/publications/01_zenodo_dataset/README.md
+analysis/publications/01_zenodo_dataset/metadata/release_scope.csv
+analysis/publications/01_zenodo_dataset/metadata/table_registry.csv
+```
 
-## Analysis and Figures
+They document the analysis workflow, dataset preparation, separation of release payloads and registered research tables.
 
-Post-processing analysis scripts and figure generation code are not included in this repository. Analysis workflows and diagnostic scripts used to select the released product are documented in the associated ESSD data paper and its supplementary materials.
+## Release Readiness
+
+Principal source selection, table registration and synthetic release tests have passed. The revised principal raster archive has not yet been staged, packaged or assigned a DOI. Portable VRT construction, per-file checksum generation and full extracted-archive verification remain part of that staging run.
+
+Software-release selection and licensing, third-party attribution, citation metadata and Zenodo publication remain pending. Code and dataset records will be cited separately once published. Do not upload the local workspace recursively or treat the current repository as a completed software release.
 
 ## Citation
 
-If you use this code or data, please cite:
-
-
-Data deposit: Zenodo 
+Software and dataset citation details and Zenodo DOIs will be added after the respective releases are approved.
 
 ## License
 
-[To be specified]
+Software and dataset licence terms will be confirmed before their respective releases. Third-party inputs retain their upstream attribution and licensing requirements.
 
 ## Contact
 
-For questions or issues, please open a GitHub issue or contact @Markus-Shiweda.
+For questions or issues, open a GitHub issue or contact the repository maintainer.
