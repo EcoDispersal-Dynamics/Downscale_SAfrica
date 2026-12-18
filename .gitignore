@@ -2,25 +2,17 @@
 # .gitignore for KAZA Downscaling
 # ===============================
 
-# Ignore everything under LU_ref_PLUM_SSPs by default
-LU_ref_dataset/LU_ref_PLUM_SSPs/
-
-# Unignore necessary parent folders so Git can see nested content
-!LU_ref_dataset/
-!LU_ref_dataset/LU_ref_PLUM_SSPs/
-!LU_ref_dataset/LU_ref_PLUM_SSPs/*/
-!LU_ref_dataset/LU_ref_PLUM_SSPs/*/*_fraction/
-
-# Ignore all .tif files directly inside the SSP1_RCP26 fraction folder
-LU_ref_dataset/LU_ref_PLUM_SSPs/SSP1_RCP26/SSP1_RCP26_fraction/*.tif
-
-# Unignore all files inside all *_fraction_cropped folders and subfolders for all scenarios
-!LU_ref_dataset/LU_ref_PLUM_SSPs/*/*_fraction/*_fraction_cropped/
-!LU_ref_dataset/LU_ref_PLUM_SSPs/*/*_fraction/*_fraction_cropped/**
-
-
-# Ignore all s1 to s30 folders and their contents in all scenarios
-LU_ref_dataset/LU_ref_PLUM_SSPs/*/s*/
+# Raster inputs and products are not part of the code repository
+/LU_ref_dataset/
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[vV][rR][tT]
+*.[nN][cC]
+*.[iI][mM][gG]
+*.grd
+*.gri
+*.aux.xml
+*.ovr
 
 # Ignore common R project/working files
 .Rproj.user/
@@ -35,57 +27,10 @@ downscaling_log.txt
 # Ignore everything under ESA_PLUM_Downscaled by default
 ESA_PLUM_Downscaled/**
 
-# Re-open parent folders so specific file-level allow rules can match
+# Publish only the allocation driver used for the principal dataset
 !ESA_PLUM_Downscaled/
-!ESA_PLUM_Downscaled/deterministic_1.1_with_ref_cells_water/
-!ESA_PLUM_Downscaled/deterministic_1.2_with_ref_cells_water/
-!ESA_PLUM_Downscaled/deterministic_1.3_with_ref_cells_water/
-!ESA_PLUM_Downscaled/deterministic_2.1_with_ref_cells_water/
-!ESA_PLUM_Downscaled/deterministic_2.2_with_ref_cells_water/
-!ESA_PLUM_Downscaled/deterministic_2.3_with_ref_cells_water/
-!ESA_PLUM_Downscaled/fuzzy/
-!ESA_PLUM_Downscaled/null_mod_1km_with_ref_cells_water/
-
-# Allow script files only from the 8 selected model-variant folders
-!ESA_PLUM_Downscaled/deterministic_1.1_with_ref_cells_water/*.R
-!ESA_PLUM_Downscaled/deterministic_1.1_with_ref_cells_water/*.sh
-!ESA_PLUM_Downscaled/deterministic_1.1_with_ref_cells_water/*.csh
-!ESA_PLUM_Downscaled/deterministic_1.1_with_ref_cells_water/*.sbatch
-
-!ESA_PLUM_Downscaled/deterministic_1.2_with_ref_cells_water/*.R
-!ESA_PLUM_Downscaled/deterministic_1.2_with_ref_cells_water/*.sh
-!ESA_PLUM_Downscaled/deterministic_1.2_with_ref_cells_water/*.csh
-!ESA_PLUM_Downscaled/deterministic_1.2_with_ref_cells_water/*.sbatch
-
-!ESA_PLUM_Downscaled/deterministic_1.3_with_ref_cells_water/*.R
-!ESA_PLUM_Downscaled/deterministic_1.3_with_ref_cells_water/*.sh
-!ESA_PLUM_Downscaled/deterministic_1.3_with_ref_cells_water/*.csh
-!ESA_PLUM_Downscaled/deterministic_1.3_with_ref_cells_water/*.sbatch
-
-!ESA_PLUM_Downscaled/deterministic_2.1_with_ref_cells_water/*.R
-!ESA_PLUM_Downscaled/deterministic_2.1_with_ref_cells_water/*.sh
-!ESA_PLUM_Downscaled/deterministic_2.1_with_ref_cells_water/*.csh
-!ESA_PLUM_Downscaled/deterministic_2.1_with_ref_cells_water/*.sbatch
-
-!ESA_PLUM_Downscaled/deterministic_2.2_with_ref_cells_water/*.R
-!ESA_PLUM_Downscaled/deterministic_2.2_with_ref_cells_water/*.sh
-!ESA_PLUM_Downscaled/deterministic_2.2_with_ref_cells_water/*.csh
-!ESA_PLUM_Downscaled/deterministic_2.2_with_ref_cells_water/*.sbatch
-
-!ESA_PLUM_Downscaled/deterministic_2.3_with_ref_cells_water/*.R
-!ESA_PLUM_Downscaled/deterministic_2.3_with_ref_cells_water/*.sh
-!ESA_PLUM_Downscaled/deterministic_2.3_with_ref_cells_water/*.csh
-!ESA_PLUM_Downscaled/deterministic_2.3_with_ref_cells_water/*.sbatch
-
-!ESA_PLUM_Downscaled/fuzzy/*.R
-!ESA_PLUM_Downscaled/fuzzy/*.sh
-!ESA_PLUM_Downscaled/fuzzy/*.csh
-!ESA_PLUM_Downscaled/fuzzy/*.sbatch
-
-!ESA_PLUM_Downscaled/null_mod_1km_with_ref_cells_water/*.R
-!ESA_PLUM_Downscaled/null_mod_1km_with_ref_cells_water/*.sh
-!ESA_PLUM_Downscaled/null_mod_1km_with_ref_cells_water/*.csh
-!ESA_PLUM_Downscaled/null_mod_1km_with_ref_cells_water/*.sbatch
+!ESA_PLUM_Downscaled/fuzzy_1.75/
+!ESA_PLUM_Downscaled/fuzzy_1.75/run_downscale_fuzzy_genius_clean.R
 
 # ===============================================================
 # Release hardening: block generated artifacts and runtime outputs
@@ -123,9 +68,7 @@ MODIS_Africa_Data/
 MODIS_PLUM_Downscaled/
 PLUM_Africa_Data/
 slurm_scripts/
-scripts/MODIS_Processing/
-scripts/r/
-scripts/shell/
+/scripts/
 
 # Local git recovery snapshots and scratch artifacts
 .git_corrupt_*/
@@ -137,5 +80,8 @@ cmr_search_results.json
 
 # Local editor/project metadata and private environment setup
 .vscode/
+.Rprofile
+/Downscale_SAfrica.Rproj
+/Downscale_LandSyMM-main/
 Documentation/
 kaza_elephant.code-workspace
